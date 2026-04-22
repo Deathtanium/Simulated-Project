@@ -27,6 +27,7 @@ import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.api.physics.force.ForceTotal;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.api.physics.mass.MassData;
+import dev.ryanhcode.sable.api.physics.mass.SubLevelJointMassHelper;
 import dev.ryanhcode.sable.mixinterface.clip_overwrite.ClipContextExtension;
 import dev.ryanhcode.sable.physics.config.block_properties.PhysicsBlockPropertyHelper;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
@@ -151,7 +152,13 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
         final Direction facing = this.getBlockState().getValue(WheelMountBlock.HORIZONTAL_FACING);
         final Vec3 localPos = blockPos.relative(facing).getCenter();
         this.queuedForcePos.set(localPos.x, localPos.y, localPos.z);
-        final double normalMass = 1.0 / massData.getInverseNormalMass(this.queuedForcePos, OrientedBoundingBox3d.UP);
+        final double inverseNormalMass = SubLevelJointMassHelper.combinedInverseNormalMass(
+                subLevel,
+                massData,
+                this.queuedForcePos,
+                OrientedBoundingBox3d.UP
+        );
+        final double normalMass = 1.0 / inverseNormalMass;
 
         final double effectiveStrength = this.strength.getValue();
         final double normalMassScaling = Math.min(normalMass / effectiveStrength, 1.0) * 10.0;
