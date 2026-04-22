@@ -32,6 +32,7 @@ import dev.ryanhcode.sable.physics.config.block_properties.PhysicsBlockPropertyH
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
+import dev.simulated_team.simulated.content.blocks.swivel_bearing.SwivelPartnerRegistry;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.createmod.catnip.math.AngleHelper;
 import net.createmod.catnip.math.VecHelper;
@@ -151,7 +152,16 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
         final Direction facing = this.getBlockState().getValue(WheelMountBlock.HORIZONTAL_FACING);
         final Vec3 localPos = blockPos.relative(facing).getCenter();
         this.queuedForcePos.set(localPos.x, localPos.y, localPos.z);
-        final double normalMass = 1.0 / massData.getInverseNormalMass(this.queuedForcePos, OrientedBoundingBox3d.UP);
+
+        final ServerLevel serverLevel = (ServerLevel) this.level;
+        final ServerSubLevel chassisPartner = SwivelPartnerRegistry.resolveChassisPartner(serverLevel, subLevel);
+        final double inverseNormalMass = SwivelPartnerRegistry.combinedInverseNormalMassForSuspension(
+                subLevel,
+                this.queuedForcePos,
+                massData,
+                chassisPartner
+        );
+        final double normalMass = 1.0 / inverseNormalMass;
 
         final double effectiveStrength = this.strength.getValue();
         final double normalMassScaling = Math.min(normalMass / effectiveStrength, 1.0) * 10.0;

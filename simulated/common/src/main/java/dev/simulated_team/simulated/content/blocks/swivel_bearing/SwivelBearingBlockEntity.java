@@ -533,7 +533,7 @@ public class SwivelBearingBlockEntity extends KineticBlockEntity implements Extr
         final BlockPos platePos = this.getPlatePos();
         if (platePos != null) {
             if (this.handle != null) {
-                this.handle.remove();
+                this.removeHandle();
             }
 
             if (updatePlate) {
@@ -579,7 +579,12 @@ public class SwivelBearingBlockEntity extends KineticBlockEntity implements Extr
         final ServerSubLevelContainer container = SubLevelContainer.getContainer((ServerLevel) this.getLevel());
         final PhysicsPipeline pipeline = container.physicsSystem().getPipeline();
 
-        this.handle = pipeline.addConstraint((ServerSubLevel) Sable.HELPER.getContaining(this), (ServerSubLevel) toAttach, constraint);
+        final ServerSubLevel chassisSubLevel = (ServerSubLevel) Sable.HELPER.getContaining(this);
+        final ServerSubLevel steerAssemblySubLevel = (ServerSubLevel) toAttach;
+
+        this.handle = pipeline.addConstraint(chassisSubLevel, steerAssemblySubLevel, constraint);
+
+        SwivelPartnerRegistry.register(chassisSubLevel, steerAssemblySubLevel);
     }
 
     @Override
@@ -713,6 +718,10 @@ public class SwivelBearingBlockEntity extends KineticBlockEntity implements Extr
 
     private void removeHandle() {
         if (this.handle != null) {
+            final UUID steerAssemblyId = this.getSubLevelID();
+            if (steerAssemblyId != null) {
+                SwivelPartnerRegistry.unregisterSteerAssembly(steerAssemblyId);
+            }
             this.handle.remove();
             this.handle = null;
         }
