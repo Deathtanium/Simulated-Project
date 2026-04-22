@@ -1,3 +1,6 @@
+# Local Sable source clone (used to build/publish sable to mavenLocal for dev)
+sable-worktree/
+
 # User-specific stuff
 .idea/
 
